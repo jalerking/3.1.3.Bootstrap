@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* Боковая панель */
+        .sidebar {
+            min-height: calc(100vh - 56px); /* Высота минус Navbar */
+            background-color: #343a40;
+        }
+        .sidebar .nav-link {
+            color: #adb5bd;
+            border-radius: 0;
+            padding: 12px 20px;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #495057;
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+        /* Основной контент */
+        .main-content {
+            padding: 20px;
+            background-color: #f8f9fa;
+            min-height: calc(100vh - 56px);
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<!-- ============ NAVBAR (сверху) ============ -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="bi bi-shield-lock"></i> Admin Panel
+        </a>
+        <div class="d-flex align-items-center text-white">
+                <span class="me-3">
+                    <i class="bi bi-person-circle"></i>
+                    <span th:text="${#authentication.name}">admin</span>
+                </span>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Выйти
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- ============ SIDEBAR (слева) ============ -->
+        <nav class="col-md-2 sidebar py-3">
+            <ul class="nav flex-column">
+                <!-- Раздел Admin (виден только если есть роль ADMIN) -->
+                <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#admin-section">
+                        <i class="bi bi-gear-fill"></i> Администрирование
+                    </a>
+                </li>
+                <!-- Раздел User (виден всем) -->
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#user-section">
+                        <i class="bi bi-person"></i> Мой профиль
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ============ MAIN CONTENT (справа) ============ -->
+        <main class="col-md-10 main-content">
+
+            <!-- Контейнер для вкладок -->
+            <div class="tab-content">
+
+                <!-- ===== ВКЛАДКА: АДМИНИСТРИРОВАНИЕ ===== -->
+                <div class="tab-pane fade show active" id="admin-section">
+
+                    <!-- Навигационные вкладки внутри админки -->
+                    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="list-tab" data-bs-toggle="tab"
+                                    data-bs-target="#users-list" type="button">
+                                <i class="bi bi-list-ul"></i> Список пользователей
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="add-tab" data-bs-toggle="tab"
+                                    data-bs-target="#user-add" type="button">
+                                <i class="bi bi-person-plus"></i> Добавить нового
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Содержимое вкладок админки -->
+                    <div class="tab-content" id="adminTabsContent">
+
+                        <!-- Вкладка 1: Список пользователей -->
+                        <div class="tab-pane fade show active" id="users-list">
+                            <div class="card shadow-sm">
+                                <div class="card-body">
+                                    <h4 class="card-title">Все пользователи</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-hover align-middle">
+                                            <thead class="table-dark">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Имя</th>
+                                                <th>Роли</th>
+                                                <th class="text-center">Действия</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr th:each="u, iterStat : ${users}">
+                                                <td th:text="${iterStat.index + 1}">1</td>
+                                                <td th:text="${u.username}">user</td>
+                                                <td>
+                                                            <span th:each="r : ${u.roles}"
+                                                                  th:classappend="${r.roleName == 'ROLE_ADMIN'} ? 'bg-danger' : 'bg-primary'"
+                                                                  class="badge me-1"
+                                                                  th:text="${r.roleName}">ROLE_USER</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <!-- Кнопка редактирования (откроет модалку на Этапе 3) -->
+                                                    <button class="btn btn-warning btn-sm me-1 btn-edit"
+                                                            th:data-id="${u.id}"
+                                                            th:data-username="${u.username}"
+                                                            title="Редактировать">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <!-- Кнопка удаления (откроет модалку на Этапе 3) -->
+                                                    <button class="btn btn-danger btn-sm btn-delete"
+                                                            th:data-id="${u.id}"
+                                                            th:data-username="${u.username}"
+                                                            title="Удалить">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(users)}">
+                                                <td colspan="4" class="text-center text-muted py-4">
+                                                    Пользователей пока нет
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Вкладка 2: Форма добавления -->
+                        <div class="tab-pane fade" id="user-add">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="bi bi-person-plus-fill"></i> Новый пользователь</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form th:action="@{/templates/user}" th:object="${newUser}" method="post">
+                                        <div class="mb-3">
+                                            <label class="form-label">Логин</label>
+                                            <input type="text" class="form-control" th:field="*{username}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Пароль</label>
+                                            <input type="password" class="form-control" th:field="*{password}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label d-block">Роли:</label>
+                                            <div th:each="r : ${roles}" class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       th:field="*{roles}" th:value="${r.id}"
+                                                       th:id="${'new-role-' + r.id}">
+                                                <label class="form-check-label" th:for="${'new-role-' + r.id}"
+                                                       th:text="${r.roleName}">ROLE_USER</label>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="bi bi-check-circle"></i> Сохранить
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ===== ВКЛАДКА: МОЙ ПРОФИЛЬ (User) ===== -->
+                <div class="tab-pane fade" id="user-section">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-person-circle"></i> Мои данные</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Здесь пока заглушка, на Этапе 4 добавим реальные данные -->
+                            <p>Привет, <strong th:text="${#authentication.name}">user</strong>!</p>
+                            <p>Это твой личный кабинет. Здесь будут твои данные.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Thymeleaf Spring Security (для sec:authorize) -->
+<script th:src="@{/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
