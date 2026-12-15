@@ -20,11 +20,11 @@ public class AdminController {
     }
 
     @GetMapping
-    public String getAdminDashboard(Model model) {
+    public String getAdminPanel(Model model) {
         model.addAttribute("users", adminUserService.findAll());
         model.addAttribute("roles", adminUserService.findAllRoles());
         model.addAttribute("newUser", new User());
 
-        return "admin/dashboard";
+        return "admin/panel";
     }
 }

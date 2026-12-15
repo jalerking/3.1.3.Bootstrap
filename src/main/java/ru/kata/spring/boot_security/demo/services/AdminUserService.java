@@ -7,7 +7,6 @@ import java.util.List;
 
 public interface AdminUserService {
     List<User> findAll();
-    User findById(Long id);
     void save(User user);
     void update(User user);
     void delete(Long id);
