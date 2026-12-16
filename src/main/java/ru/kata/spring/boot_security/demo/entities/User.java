@@ -18,6 +18,9 @@ import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 import java.util.Collection;
 import java.util.Set;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 
 @Entity
 @Table(name = "users")
@@ -31,10 +34,23 @@ public class User implements UserDetails {
     private Long id;
 
     @Column(unique = true, nullable = false)
+    @Email(message = "Некорректный email")
+    private String email;
+
+    @Column(nullable = false)
     private String username;
 
     @Column(nullable = false)
+    private String lastName;
+
+    @Column(nullable = false)
+    @Min(value = 1, message = "Возраст должен быть не меньше 1")
+    @Max(value = 115, message = "Возраст должен быть не больше 115")
+    private Integer age;
+
+    @Column(nullable = false)
     private String password;
+
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

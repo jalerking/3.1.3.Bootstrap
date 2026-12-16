@@ -59,7 +59,7 @@
 
                 <div class="tab-pane fade show active" id="admin-section">
 
-                    <ul class="nav nav-tabs mb-4">
+                    <ul class="nav nav-tabs mb-8">
                         <li class="nav-item">
                             <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#list">Список пользователей</button>
                         </li>
@@ -75,25 +75,33 @@
                                 <div class="card-body">
                                     <table class="table table-hover align-middle">
                                         <thead class="table-dark">
-                                        <tr><th>#</th><th>Имя</th><th>Роли</th><th class="text-center">Действия</th></tr>
+                                        <tr><th>ID</th><th>@mail</th><th>User Namer</th><th>Last Namer</th><th>Age</th><th>Role</th><th>Edit</th><th>Delete</th></tr>
                                         </thead>
                                         <tbody>
                                         <tr th:each="u, iterStat : ${users}">
                                             <td th:text="${iterStat.index + 1}">1</td>
+                                            <td th:text="${u.email}">email</td>
                                             <td th:text="${u.username}">user</td>
+                                            <td th:text="${u.lastName}">lastName</td>
+                                            <td th:number="${u.age}">age</td>
                                             <td>
                                                         <span th:each="r : ${u.roles}"
                                                               th:classappend="${r.roleName == 'ROLE_ADMIN'} ? 'bg-danger' : 'bg-primary'"
                                                               class="badge" th:text="${r.roleName}"></span>
                                             </td>
-                                            <td class="text-center">
+                                            <td>
                                                 <button type="button" class="btn btn-sm btn-warning me-1"
                                                         data-bs-toggle="modal" data-bs-target="#editModal"
                                                         th:data-id="${u.id}"
+                                                        th:data-email="${u.email}"
                                                         th:data-username="${u.username}"
+                                                        th:data-lastname="${u.lastName}"
+                                                        th:data-age="${u.age}"
                                                         th:data-roles="${#strings.listJoin(u.roles.![id], ',')}">
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
+                                            </td>
+                                            <td>
                                                 <button type="button" class="btn btn-sm btn-danger"
                                                         data-bs-toggle="modal" data-bs-target="#deleteModal"
                                                         th:data-id="${u.id}" th:data-username="${u.username}">
@@ -113,11 +121,23 @@
                                 <div class="card-body">
                                     <form th:action="@{/admin/users}" th:object="${newUser}" method="post">
                                         <div class="mb-3">
-                                            <label class="form-label">Логин</label>
+                                            <label class="form-label">@mail</label>
+                                            <input type="text" class="form-control" th:field="*{email}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">User Name</label>
                                             <input type="text" class="form-control" th:field="*{username}" required>
                                         </div>
                                         <div class="mb-3">
-                                            <label class="form-label">Пароль</label>
+                                            <label class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" th:field="*{lastName}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Age</label>
+                                            <input type="number" class="form-control" th:field="*{age}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Password</label>
                                             <input type="password" class="form-control" th:field="*{password}" required>
                                         </div>
                                         <div class="mb-3">
@@ -137,14 +157,17 @@
 
                 <!-- ===== ВКЛАДКА 2: МОЙ ПРОФИЛЬ (внутри админки) ===== -->
                 <div class="tab-pane fade" id="profile-section">
-                    <h4 class="mb-3">Мои данные</h4>
+                    <h4 class="mb-5">Мои данные</h4>
                     <div class="card shadow-sm">
                         <div class="card-body">
                             <table class="table table-hover align-middle">
                                 <thead class="table-primary">
                                 <tr>
-                                    <th>Имя пользователя</th>
-                                    <th>Роли</th>
+                                    <th>@mail</th>
+                                    <th>User Name</th>
+                                    <th>Last Name</th>
+                                    <th>Age</th>
+                                    <th>Role</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -181,8 +204,20 @@
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Логин</label>
+                        <label class="form-label">@mail</label>
+                        <input type="text" class="form-control" id="editEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">User Name</label>
                         <input type="text" class="form-control" id="editUsername" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="editLastName" name="lastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" id="editAge" name="age" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Новый пароль (оставьте пустым, чтобы не менять)</label>
@@ -239,6 +274,10 @@
 
         document.getElementById('editUsername').value = username;
         document.getElementById('editForm').action = '/admin/users/' + id;
+        document.getElementById('editEmail').value = button.getAttribute('data-email');
+        document.getElementById('editUsername').value = button.getAttribute('data-username');
+        document.getElementById('editLastName').value = button.getAttribute('data-lastname');
+        document.getElementById('editAge').value = button.getAttribute('data-age');
     });
 
     var deleteModal = document.getElementById('deleteModal');

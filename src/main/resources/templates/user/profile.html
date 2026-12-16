@@ -55,13 +55,15 @@
                     <table class="table table-hover align-middle">
                         <thead class="table-primary">
                         <tr>
-                            <th>Имя пользователя</th>
-                            <th>Роли</th>
+                            <th>@mail</th><th>User Namer</th><th>Last Name</th><th>Age</th><th>Role</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr>
+                            <td class="fw-bold" th:text="${user.email}">@mail</td>
                             <td class="fw-bold" th:text="${user.username}">username</td>
+                            <td class="fw-bold" th:text="${user.lastName}">username</td>
+                            <td class="fw-bold" th:number="${user.age}">username</td>
                             <td>
                                         <span th:each="r : ${user.roles}"
                                               th:classappend="${r.roleName == 'ROLE_ADMIN'} ? 'bg-danger' : 'bg-primary'"
